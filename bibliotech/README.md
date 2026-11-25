@@ -52,3 +52,25 @@ O cliente é a biblioteca do campus. O sistema resolve o problema de organizar l
 - Os testes são realizados executando a classe de teste de conexão e, depois, os testes de persistência, verificando se os dados são salvos e manipulados corretamente.
 
 - Antes de executar os testes, é necessário configurar as variáveis de ambiente e garantir que o banco de dados esteja funcionando.
+
+
+
+## Banco de dados: como recriar
+
+A estrutura está definida no arquivo `banco.sql`. No Codespace, dentro da pasta `bibliotech`
+
+```
+sudo service mariadb start
+sudo mariadb < banco.sql
+```
+
+O arquivo cria o banco `bibliotech` e a tabela `livros`, ja com a coluna `capa`. O usuario `bibliotech` e a senha dele não estão no arquivo: crie como na AUla 42 e informe pelas variavies `DB_USER` e `DB_PASSWORD`.
+
+## Correções da Aula 47
+
+| **#** | **Sintoma** | **Causa** | **Onde corrigi** | **Como verifico** |
+|---|---|---|---|---|
+| P1 | Alguns livros apareciam como emprestados mesmo quando deveriam estar disponíveis. | O construtor responsável por receber o ID do livro não estava definindo corretamente sua disponibilidade. | `Livro.java` — construtor com ID. | Consultar um livro cadastrado e verificar se ele aparece como disponível. |
+| P2 | Ao tentar executar um `ALTER TABLE`, o banco apresentava o erro 1142. | O usuário `bibliotech` não tinha permissão para fazer alterações na estrutura da tabela. | Permissões do MariaDB. | Executar novamente o comando `ALTER TABLE` e verificar se funciona. |
+| P3 | O cadastro de livros apresentava erros de compilação depois da implementação da validação. | A chamada do método estava passando parâmetros diferentes dos que ele esperava receber. | `Biblioteca.java` e chamada do cadastro. | Compilar o projeto e testar o cadastro com informações corretas e incorretas. |
+| P4 | Ao tentar pesquisar um livro com o banco desligado, o sistema informava que ele não havia sido encontrado. | O DAO não diferenciava uma falha de conexão de uma pesquisa sem resultados. | `LivroDAO.java`, `PersistenciaException.java` e `TelaLivros.java`. | Desligar o MariaDB, realizar uma pesquisa e verificar se o sistema mostra uma mensagem informando o problema de conexão. |

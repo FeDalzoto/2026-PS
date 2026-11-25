@@ -24,8 +24,13 @@ public class Livro {
     }
 
     public Livro(int id, String titulo, String autor, int ano) {
-        this(titulo, autor, ano);
+        
         this.id = id;
+        this.titulo = titulo;
+        this.autor = autor;
+        this.ano = ano;
+        this.disponivel = true;
+        
     }
 
     // GETTERS:

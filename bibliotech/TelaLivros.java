@@ -43,13 +43,10 @@ public class TelaLivros extends JFrame {
                 setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
                 getContentPane().setBackground(FUNDO);
-
                 setLayout(new BorderLayout(8, 8));
 
                 modelo = new DefaultTableModel(
-                                new Object[] {
-                                                "ID", "CAPA", "Título", "Autor", "Ano"
-                                }, 0) {
+                                new Object[] { "ID", "CAPA", "Título", "Autor", "Ano" }, 0) {
 
                         @Override
                         public boolean isCellEditable(int linha, int coluna) {
@@ -174,6 +171,7 @@ public class TelaLivros extends JFrame {
                 JButton botaoConsultar = new JButton("Consultar livros");
                 JButton botaoBuscarTitulo = new JButton("Buscar por título");
                 JButton botaoCapa = new JButton("Selecionar capa");
+                JButton botaoNovo = new JButton("Novo livro");
 
                 // PERSONALIZAÇÃO DOS BOTÕES
 
@@ -183,6 +181,7 @@ public class TelaLivros extends JFrame {
                 configurarBotao(botaoConsultar, AZUL);
                 configurarBotao(botaoBuscarTitulo, TURQUESA);
                 configurarBotao(botaoCapa, VERDE);
+                configurarBotao(botaoNovo, AZUL);
 
                 // PERSONALIZAÇÃO DOS CAMPOS
 
@@ -205,6 +204,7 @@ public class TelaLivros extends JFrame {
                 controles.add(campoTitulo);
                 controles.add(botaoBuscarTitulo);
                 controles.add(botaoCapa);
+                controles.add(botaoNovo);
 
                 add(controles, BorderLayout.NORTH);
 
@@ -236,6 +236,8 @@ public class TelaLivros extends JFrame {
                 botaoBuscarTitulo.addActionListener(e -> buscarPorTitulo());
 
                 botaoCapa.addActionListener(e -> selecionarCapa());
+
+                botaoNovo.addActionListener(e -> novoLivro());
 
                 campoId.addActionListener(e -> buscarLivro());
 
@@ -484,6 +486,8 @@ public class TelaLivros extends JFrame {
 
                         List<Livro> livros = dao.listarLivros();
 
+                        // LIMPAR A TABELA SOMENTE APÓS A CONSULTA TER SUCESSO
+
                         modelo.setRowCount(0);
 
                         for (Livro livro : livros) {
@@ -556,7 +560,30 @@ public class TelaLivros extends JFrame {
                         return;
                 }
 
-                Livro livro = dao.buscarLivroPorId(id);
+                // TRATAR ERRO DE PERSISTÊNCIA ANTES DE LIMPAR A TABELA
+
+                Livro livro;
+
+                try {
+
+                        livro = dao.buscarLivroPorId(id);
+
+                } catch (PersistenciaException e) {
+
+                        status.setText("Erro ao consultar o banco.");
+
+                        System.err.println(e.getMessage());
+                        e.printStackTrace();
+
+                        JOptionPane.showMessageDialog(
+                                        this,
+                                        "Não foi possível buscar o livro. " +
+                                                        "Verifique a conexão com o MariaDB.",
+                                        "Erro de conexão",
+                                        JOptionPane.ERROR_MESSAGE);
+
+                        return;
+                }
 
                 modelo.setRowCount(0);
 
@@ -597,7 +624,32 @@ public class TelaLivros extends JFrame {
                         return;
                 }
 
-                List<Livro> livros = dao.buscarLivrosPorTitulo(titulo);
+                List<Livro> livros;
+
+                // TRATAR ERRO DE PERSISTÊNCIA
+
+                try {
+
+                        livros = dao.buscarLivrosPorTitulo(titulo);
+
+                } catch (PersistenciaException e) {
+
+                        status.setText("Erro ao consultar o banco.");
+
+                        System.err.println(e.getMessage());
+                        e.printStackTrace();
+
+                        JOptionPane.showMessageDialog(
+                                        this,
+                                        "Não foi possível buscar os livros. " +
+                                                        "Verifique a conexão com o MariaDB.",
+                                        "Erro de conexão",
+                                        JOptionPane.ERROR_MESSAGE);
+
+                        return;
+                }
+
+                // ATUALIZAR A TABELA APÓS A CONSULTA TER SUCESSO
 
                 modelo.setRowCount(0);
 
@@ -616,6 +668,15 @@ public class TelaLivros extends JFrame {
                 }
 
                 campoTitulo.setText("");
+        }
+
+        // ABRIR TELA DE CADASTRO DE LIVROS
+
+        private void novoLivro() {
+
+                new TelaCadastroLivro(this).setVisible(true);
+
+                carregarLivros();
         }
 
         // MÉTODO PRINCIPAL
