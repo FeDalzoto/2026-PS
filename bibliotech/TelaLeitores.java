@@ -3,7 +3,7 @@
  * Disciplina: 2026-PS
  * Projeto   : bibliotech
  * Arquivo   : TelaLeitores.java
- * Autor     : seu nome
+ * Autor     : Felipe Dalzoto
  * Descricao : a janela de leitores: cadastra e lista (Aula 48).
  */
 import javax.swing.*;
@@ -77,7 +77,7 @@ public class TelaLeitores extends JFrame {
                 });
             }
 
-            status.setText("Leitores cadastrados: " + leitores.size());
+            //status.setText("Leitores cadastrados: " + leitores.size());
 
         } catch (PersistenciaException e) {
             avisarBancoFora();
